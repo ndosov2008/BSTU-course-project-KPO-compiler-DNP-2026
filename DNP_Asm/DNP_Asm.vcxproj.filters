@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <MASM Include="..\SELab20\out.asm">
+    <MASM Include="..\SELab20\Release\test.txt.asm">
       <Filter>Исходные файлы</Filter>
     </MASM>
   </ItemGroup>

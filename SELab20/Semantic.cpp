@@ -237,6 +237,9 @@ namespace Semantic
         }
 
         IT::IDDATATYPE currentFuncType = IT::VOID;
+        bool inFunc = false;
+        bool hasReturn = false;
+        int currentFuncLine = 0;
 
         for (int i = 0; i < lt.size; i++)
         {
@@ -245,6 +248,11 @@ namespace Semantic
 
             if (lx == LEX_FUNCTION && i + 2 < lt.size)
             {
+                if (inFunc && currentFuncType != IT::VOID && !hasReturn)
+                    throw Error::geterrorin(321, currentFuncLine, 0);
+                inFunc = true;
+                hasReturn = false;
+                currentFuncLine = line;
                 if (lt.table[i + 2].lexema[0] == LEX_MAIN)
                     currentFuncType = IT::VOID;
                 else if (lt.table[i + 2].lexema[0] == LEX_ID)
@@ -272,6 +280,7 @@ namespace Semantic
                 IT::IDDATATYPE retType = evaluateExprType(lt, it, funcParams, i + 1, endPos);
                 if (retType != currentFuncType)
                     throw Error::geterrorin(315, line, 0);
+                hasReturn = true;
                 i = endPos;
             }
             else if (lx == LEX_IF || lx == LEX_WHILE)
@@ -322,5 +331,7 @@ namespace Semantic
                 }
             }
         }
+        if (inFunc && currentFuncType != IT::VOID && !hasReturn)
+            throw Error::geterrorin(321, currentFuncLine, 0);
     }
 }

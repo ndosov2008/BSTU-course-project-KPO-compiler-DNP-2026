@@ -1,10 +1,7 @@
 ﻿#pragma once
-#define IN_MAX_LEN_TEXT 1024*1024      // максимальный размер исходного кода = 1MB
-#define IN_CODE_ENDL '\n'              // символ конца строки
+#define IN_MAX_LEN_TEXT 1024*1024
+#define IN_CODE_ENDL '\n'
 
-// Таблица проверки входных символов (Windows-1251)
-// Разрешены: латиница (A-Z, a-z), цифры, кириллица (вкл. Ё/ё), кавычки " и ',
-// операции (+ - * / % = < > !), сепараторы (; , ( ) { }), \ . : ?
 #define IN_CODE_TABLE { \
     In::IN::F, In::IN::F, In::IN::F, In::IN::F, In::IN::F, In::IN::F, In::IN::F, In::IN::F, \
     In::IN::F,       ' ',       '|', In::IN::F, In::IN::F, In::IN::I, In::IN::F, In::IN::F, \

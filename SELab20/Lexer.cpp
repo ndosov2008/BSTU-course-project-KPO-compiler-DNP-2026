@@ -46,6 +46,32 @@ namespace Lexer
         return prev == '=' || prev == '(' || prev == ',' || prev == LEX_RETURN || prev == LEX_ARITHM || prev == LEX_CMP;
     }
 
+    static bool isKeywordWord(const std::string& word)
+    {
+        return matchExactFST(word.c_str(), "short") ||
+            matchExactFST(word.c_str(), "char") ||
+            matchExactFST(word.c_str(), "string") ||
+            matchExactFST(word.c_str(), "void") ||
+            matchExactFST(word.c_str(), "function") ||
+            matchExactFST(word.c_str(), "return") ||
+            matchExactFST(word.c_str(), "print") ||
+            matchExactFST(word.c_str(), "input") ||
+            matchExactFST(word.c_str(), "if") ||
+            matchExactFST(word.c_str(), "else") ||
+            matchExactFST(word.c_str(), "do") ||
+            matchExactFST(word.c_str(), "while") ||
+            matchExactFST(word.c_str(), "main");
+    }
+
+    static bool containsCyrillic(const std::string& word)
+    {
+        for (unsigned char ch : word)
+        {
+            if (ch >= 192) return true;
+        }
+        return false;
+    }
+
     static void addLiteral(LT::LexTable& lt, IT::IdTable& it, int line, IT::IDDATATYPE type,
         short vshort, char vchar, const char* vstr, int& litCounter)
     {
@@ -73,6 +99,25 @@ namespace Lexer
         IT::Add(it, ie);
     }
 
+    static long long parseNumberLiteral(const std::string& numStr, bool isHex, int line, int startCol)
+    {
+        try
+        {
+            long long val = std::stoll(numStr, nullptr, isHex ? 16 : 10);
+            if (val < -32768 || val > 32767)
+                throw Error::geterrorin(204, line, startCol);
+            return val;
+        }
+        catch (const Error::ERROR&)
+        {
+            throw;
+        }
+        catch (...)
+        {
+            throw Error::geterrorin(204, line, startCol);
+        }
+    }
+
     void lexicalAnalysis(const In::IN& in, LT::LexTable& lt, IT::IdTable& it)
     {
         int pos = 0, line = 1, col = 1;
@@ -80,6 +125,7 @@ namespace Lexer
         IT::IDDATATYPE currentType = IT::SHORT;
         char currentScope[ID_MAXSIZE] = "";
         bool funcPending = false;
+        bool expectingFuncType = false;
         bool expectingParams = false;
         bool inParams = false;
         bool declPending = false;
@@ -126,8 +172,7 @@ namespace Lexer
                 if (isalpha((unsigned char)in.text[pos])) throw Error::geterrorin(204, line, startCol);
 
                 std::string numStr(in.text + startPos, pos - startPos);
-                long long val = std::stoll(numStr, nullptr, isHex ? 16 : 10);
-                if (val < -32768 || val > 32767) throw Error::geterrorin(204, line, startCol);
+                long long val = parseNumberLiteral(numStr, isHex, line, startCol);
 
                 addLiteral(lt, it, line, IT::SHORT, (short)val, '\0', "", litCounter);
                 continue;
@@ -223,7 +268,10 @@ namespace Lexer
                     throw Error::geterrorin(204, line, startCol);
                 }
 
-                if (in.text[pos] != '\'') throw Error::geterrorin(204, line, startCol);
+                if (in.text[pos] == '\0' || in.text[pos] == '|')
+                    throw Error::geterrorin(311, line, startCol);
+                if (in.text[pos] != '\'')
+                    throw Error::geterrorin(204, line, startCol);
                 addLiteral(lt, it, line, IT::CHAR, 0, ch, "", litCounter);
                 pos++; col++;
                 continue;
@@ -248,8 +296,7 @@ namespace Lexer
                 if (isalpha((unsigned char)in.text[pos])) throw Error::geterrorin(204, line, startCol);
 
                 std::string numStr(in.text + startPos, pos - startPos);
-                long long val = std::stoll(numStr, nullptr, isHex ? 16 : 10);
-                if (val < -32768 || val > 32767) throw Error::geterrorin(204, line, startCol);
+                long long val = parseNumberLiteral(numStr, isHex, line, startCol);
 
                 addLiteral(lt, it, line, IT::SHORT, (short)val, '\0', "", litCounter);
                 continue;
@@ -264,15 +311,18 @@ namespace Lexer
                 int len = pos - startPos;
                 std::string word(in.text + startPos, len);
 
+                if (containsCyrillic(word))
+                    throw Error::geterrorin(205, line, startCol);
+
                 LT::Entry le = {};
                 le.sn = line;
                 le.idxTI = LT_TI_NULLIDX;
 
-                if (matchExactFST(word.c_str(), "short")) { le.lexema[0] = LEX_SHORT; currentType = IT::SHORT; declPending = true; LT::Add(lt, le); continue; }
-                if (matchExactFST(word.c_str(), "char")) { le.lexema[0] = LEX_CHAR; currentType = IT::CHAR; declPending = true; LT::Add(lt, le); continue; }
-                if (matchExactFST(word.c_str(), "string")) { le.lexema[0] = LEX_STRING; currentType = IT::STR; declPending = true; LT::Add(lt, le); continue; }
-                if (matchExactFST(word.c_str(), "void")) { le.lexema[0] = LEX_VOID; currentType = IT::VOID; LT::Add(lt, le); continue; }
-                if (matchExactFST(word.c_str(), "function")) { le.lexema[0] = LEX_FUNCTION; funcPending = true; LT::Add(lt, le); continue; }
+                if (matchExactFST(word.c_str(), "short")) { le.lexema[0] = LEX_SHORT; currentType = IT::SHORT; declPending = true; expectingFuncType = false; LT::Add(lt, le); continue; }
+                if (matchExactFST(word.c_str(), "char")) { le.lexema[0] = LEX_CHAR; currentType = IT::CHAR; declPending = true; expectingFuncType = false; LT::Add(lt, le); continue; }
+                if (matchExactFST(word.c_str(), "string")) { le.lexema[0] = LEX_STRING; currentType = IT::STR; declPending = true; expectingFuncType = false; LT::Add(lt, le); continue; }
+                if (matchExactFST(word.c_str(), "void")) { le.lexema[0] = LEX_VOID; currentType = IT::VOID; expectingFuncType = false; LT::Add(lt, le); continue; }
+                if (matchExactFST(word.c_str(), "function")) { le.lexema[0] = LEX_FUNCTION; funcPending = true; expectingFuncType = true; LT::Add(lt, le); continue; }
                 if (matchExactFST(word.c_str(), "return")) { le.lexema[0] = LEX_RETURN; LT::Add(lt, le); continue; }
                 if (matchExactFST(word.c_str(), "print")) { le.lexema[0] = LEX_PRINT; LT::Add(lt, le); continue; }
                 if (matchExactFST(word.c_str(), "input")) { le.lexema[0] = LEX_INPUT; LT::Add(lt, le); continue; }
@@ -285,9 +335,31 @@ namespace Lexer
                     le.lexema[0] = LEX_MAIN;
                     strcpy_s(currentScope, ID_MAXSIZE, "main");
                     funcPending = false;
+                    expectingFuncType = false;
                     expectingParams = true;
                     LT::Add(lt, le);
                     continue;
+                }
+
+                if (expectingFuncType)
+                    throw Error::geterrorin(206, line, startCol);
+
+                {
+                    int look = pos;
+                    while (in.text[look] == ' ') look++;
+                    if (isalpha((unsigned char)in.text[look]))
+                    {
+                        int nameStart = look;
+                        while (isalnum((unsigned char)in.text[look])) look++;
+                        std::string nextWord(in.text + nameStart, look - nameStart);
+                        while (in.text[look] == ' ') look++;
+
+                        if (!isKeywordWord(nextWord) &&
+                            (in.text[look] == ';' || in.text[look] == '=' || in.text[look] == ',' || in.text[look] == ')'))
+                        {
+                            throw Error::geterrorin(206, line, startCol);
+                        }
+                    }
                 }
 
                 if (len > 16) throw Error::geterrorin(203, line, startCol);
@@ -295,6 +367,8 @@ namespace Lexer
                 // Функции стандартной библиотеки (abs, strcmp)
                 if (word == "abs" || word == "strcmp")
                 {
+                    if (funcPending || declPending)
+                        throw Error::geterrorin(305, line, startCol);
                     int idx = IT::IsId(it, word.c_str(), "");
                     if (idx == TI_NULLIDX)
                     {
@@ -360,7 +434,15 @@ namespace Lexer
                 }
 
                 int idx = IT::IsId(it, word.c_str(), currentScope);
-                if (idx == TI_NULLIDX) throw Error::geterrorin(300, line, startCol);
+                if (idx == TI_NULLIDX)
+                {
+                    int nextPos = pos;
+                    while (in.text[nextPos] == ' ') nextPos++;
+                    if (in.text[nextPos] == '(')
+                        throw Error::geterrorin(320, line, startCol);
+
+                    throw Error::geterrorin(300, line, startCol);
+                }
 
                 le.lexema[0] = LEX_ID;
                 le.idxTI = idx;

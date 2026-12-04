@@ -35,7 +35,7 @@ namespace In
             unsigned char uc = (unsigned char)c;
             int code = code_table[uc];
 
-            if (code == ' ') c = ' '; // замена табуляции на пробел
+            if (code == ' ') c = ' ';
 
             if (inString)
             {

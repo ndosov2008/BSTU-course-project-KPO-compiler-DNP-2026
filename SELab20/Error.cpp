@@ -29,7 +29,9 @@ namespace Error
         ERROR_ENTRY(202, "Переполнение таблицы идентификаторов"),
         ERROR_ENTRY(203, "Превышена максимальная длина идентификатора (16 символов)"),
         ERROR_ENTRY(204, "Некорректный литерал (переполнение или неверный формат)"),
-        ERROR_ENTRY_NODEF(205), ERROR_ENTRY_NODEF(206), ERROR_ENTRY_NODEF(207), ERROR_ENTRY_NODEF(208), ERROR_ENTRY_NODEF(209),
+        ERROR_ENTRY(205, "Использование кириллицы в имени идентификатора запрещено"),
+        ERROR_ENTRY(206, "Неизвестный тип данных"),
+        ERROR_ENTRY_NODEF(207), ERROR_ENTRY_NODEF(208), ERROR_ENTRY_NODEF(209),
         ERROR_ENTRY_NODEF10(210), ERROR_ENTRY_NODEF10(220), ERROR_ENTRY_NODEF10(230), ERROR_ENTRY_NODEF10(240), ERROR_ENTRY_NODEF10(250),
         ERROR_ENTRY_NODEF10(260), ERROR_ENTRY_NODEF10(270), ERROR_ENTRY_NODEF10(280), ERROR_ENTRY_NODEF10(290),
 
@@ -53,7 +55,11 @@ namespace Error
         ERROR_ENTRY(317, "Недопустимое условное выражение: сравнение возможно только для типа short"),
         ERROR_ENTRY(318, "Деление на ноль"),
         ERROR_ENTRY(319, "Превышен допустимый размер строкового литерала (255 символов)"),
-        ERROR_ENTRY_NODEF10(320), ERROR_ENTRY_NODEF10(330), ERROR_ENTRY_NODEF10(340), ERROR_ENTRY_NODEF10(350),
+        ERROR_ENTRY(320, "Вызов несуществующей функции"),
+        ERROR_ENTRY(321, "Функция с возвращаемым значением не содержит оператор return"),
+        ERROR_ENTRY_NODEF(322), ERROR_ENTRY_NODEF(323), ERROR_ENTRY_NODEF(324),
+        ERROR_ENTRY_NODEF(325), ERROR_ENTRY_NODEF(326), ERROR_ENTRY_NODEF(327), ERROR_ENTRY_NODEF(328), ERROR_ENTRY_NODEF(329),
+        ERROR_ENTRY_NODEF10(330), ERROR_ENTRY_NODEF10(340), ERROR_ENTRY_NODEF10(350),
         ERROR_ENTRY_NODEF10(360), ERROR_ENTRY_NODEF10(370), ERROR_ENTRY_NODEF10(380), ERROR_ENTRY_NODEF10(390),
 
         ERROR_ENTRY_NODEF100(400), ERROR_ENTRY_NODEF100(500),
