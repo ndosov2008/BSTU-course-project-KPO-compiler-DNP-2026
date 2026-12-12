@@ -269,7 +269,6 @@ namespace MFST
     }
 
     void Mfst::printrules() {
-        if (!traceEnabled) return;
         MfstState state;
         GRB::Rule rule;
         char buf[256];
@@ -279,12 +278,14 @@ namespace MFST
             rev.push(temp.top());
             temp.pop();
         }
+        std::cout << "\n---- Дерево разбора (правила вывода) ----" << std::endl;
+        int stepNum = 1;
         while (!rev.empty()) {
             state = rev.top();
             rev.pop();
             rule = grebach.getRule(state.nrule);
-            std::cout << std::setw(4) << std::left << state.lenta_position << ": "
-                << std::setw(20) << std::left << rule.getCRule(buf, state.nrulechain) << std::endl;
+            std::cout << std::setw(4) << std::left << stepNum++ << ": "
+                << rule.getCRule(buf, state.nrulechain) << std::endl;
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "PolishNotation.h"
 
+// Элемент стека: лексема, её приоритет, флаг вызова функции и счётчик аргументов
 struct StackItem
 {
     LT::Entry entry;
@@ -9,6 +10,7 @@ struct StackItem
     int argCount;
 };
 
+// Возвращает приоритет арифметического оператора (+ - -> 2; * / % -> 3)
 static int getOperatorPriority(char op)
 {
     switch (op)
@@ -22,6 +24,7 @@ static int getOperatorPriority(char op)
     }
 }
 
+// Печатает готовый ПОЛИЗ в консоль, подставляя имена и значения из таблицы идентификаторов
 static void printPolishExpression(const LT::Entry* out, int outSize, const IT::IdTable& idtable)
 {
     std::cout << "  Выражение: ";
@@ -66,6 +69,8 @@ static void printPolishExpression(const LT::Entry* out, int outSize, const IT::I
     std::cout << std::endl;
 }
 
+// Переводит выражение от lextable_pos до ';' в ПОЛИЗ (с вызовами функций @N),
+// перезаписывает его в lextable и заполняет остаток символом LEX_FILLER
 bool PolishNotation(int lextable_pos, LT::LexTable& lextable, IT::IdTable& idtable)
 {
     if (lextable_pos < 0 || lextable_pos >= lextable.size) return false;
@@ -184,6 +189,7 @@ bool PolishNotation(int lextable_pos, LT::LexTable& lextable, IT::IdTable& idtab
     return true;
 }
 
+// Находит все выражения в таблице лексем (после '=', return, print) и переводит их в ПОЛИЗ
 void ConvertAllExpressions(LT::LexTable& lextable, IT::IdTable& idtable)
 {
     std::cout << "\n---- Преобразование выражений в ПОЛИЗ ----" << std::endl;

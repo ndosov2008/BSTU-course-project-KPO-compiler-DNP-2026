@@ -34,7 +34,7 @@ namespace
 
     void printHelp()
     {
-        std::cout << "=== Компилятор DNP-2026 (SELab20) — список команд ===\n\n";
+        std::cout << "=== Компилятор DNP-2026 — список команд ===\n\n";
         std::cout << "Основные параметры:\n";
         std::cout << "  -in:<файл>    Исходный файл программы (обязателен)\n";
         std::cout << "  -out:<файл>   Выходной .asm файл (по умолчанию <in>.asm)\n";
@@ -45,6 +45,7 @@ namespace
         std::cout << "  -lt           Таблица лексем (в консоль и .log)\n";
         std::cout << "  -it           Таблица идентификаторов (в консоль и .log)\n";
         std::cout << "  -tree         Трасса синтаксического анализа (дерево разбора)\n";
+        std::cout << "  -rules        Дерево разбора (только сработавшие правила построчно)\n";
         std::cout << "  -sem          Отчёт семантического анализа\n";
         std::cout << "  -pn           Выражения после преобразования в ПОЛИЗ\n";
         std::cout << "  -asm          Вывести сгенерированный MASM-код в консоль\n";
@@ -61,11 +62,11 @@ namespace
         std::cout << "  -help         Показать эту справку\n\n";
 
         std::cout << "Примеры запуска:\n";
-        std::cout << "  SELab20.exe -in:test.txt\n";
-        std::cout << "  SELab20.exe -in:test.txt -lt -it\n";
-        std::cout << "  SELab20.exe -in:test.txt -tree -pn\n";
-        std::cout << "  SELab20.exe -in:test.txt -check -sem\n";
-        std::cout << "  SELab20.exe -in:test.txt -all\n";
+        std::cout << "  DNP2026.exe -in:test.txt\n";
+        std::cout << "  DNP2026.exe -in:test.txt -lt -it\n";
+        std::cout << "  DNP2026.exe -in:test.txt -tree -pn\n";
+        std::cout << "  DNP2026.exe -in:test.txt -check -sem\n";
+        std::cout << "  DNP2026.exe -in:test.txt -all\n";
     }
 
     void printInInfo(const In::IN& in)
@@ -261,6 +262,11 @@ int wmain(int argc, wchar_t* argv[])
             Log::WriteLine(log, (char*)"Синтаксический анализ завершен с ошибками.", (char*)"");
             cleanup();
             throw Error::geterror(600);
+        }
+
+        if ((parm.rules || parm.tree) && !parm.quiet)
+        {
+            mfst.printrules();
         }
 
         if (parm.synOnly)

@@ -17,6 +17,7 @@
 #define PARM_CONSOLE  L"-console"
 #define PARM_QUIET    L"-quiet"
 #define PARM_HELP     L"-help"
+#define PARM_RULES    L"-rules"
 
 #define PARM_MAX_SIZE 300
 #define PARM_OUT_DEFAULT_EXT L".asm"
@@ -43,6 +44,7 @@ namespace Parm
         bool console;
         bool quiet;
         bool help;
+        bool rules;
     };
 
     PARM getparm(int argc, wchar_t* argv[]);

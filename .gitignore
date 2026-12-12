@@ -8,3 +8,7 @@ x64/
 *.exe
 *.lib
 *.user
+Win32/
+*.pch
+*.ipch
+*.tlog

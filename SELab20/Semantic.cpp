@@ -9,6 +9,7 @@ namespace Semantic
 
     static int parseConstAddSub(const LT::LexTable& lt, const IT::IdTable& it, int& pos, int endPos, bool& ok);
 
+    // 2. Разбор числа или вложенных скобок
     static int parseConstPrimary(const LT::LexTable& lt, const IT::IdTable& it, int& pos, int endPos, bool& ok)
     {
         if (!ok || pos >= endPos) { ok = false; return 0; }
@@ -38,6 +39,7 @@ namespace Semantic
         return 0;
     }
 
+    // 3. Вычисление умножения, деления и остатка
     static int parseConstMulDiv(const LT::LexTable& lt, const IT::IdTable& it, int& pos, int endPos, bool& ok)
     {
         int left = parseConstPrimary(lt, it, pos, endPos, ok);
@@ -55,6 +57,7 @@ namespace Semantic
         return left;
     }
 
+    // 4. Вычисление сложения и вычитания
     static int parseConstAddSub(const LT::LexTable& lt, const IT::IdTable& it, int& pos, int endPos, bool& ok)
     {
         int left = parseConstMulDiv(lt, it, pos, endPos, ok);
@@ -71,6 +74,7 @@ namespace Semantic
         return left;
     }
 
+    // 5. Сбор типов аргументов вызова
     static void checkCall(const LT::LexTable& lt, const IT::IdTable& it,
         const std::map<int, std::vector<IT::IDDATATYPE>>& funcParams, int callPos, int& endParenPos)
     {
@@ -94,6 +98,7 @@ namespace Semantic
         }
         endParenPos = p;
 
+        // 6. Сверка числа и типов аргументов
         if (fn.idtype == IT::S)
         {
             if (strcmp(fn.id, "abs") == 0)
@@ -127,6 +132,7 @@ namespace Semantic
         }
     }
 
+    // 7. Проверка деления на ноль
     static IT::IDDATATYPE evaluateExprType(const LT::LexTable& lt, const IT::IdTable& it,
         const std::map<int, std::vector<IT::IDDATATYPE>>& funcParams, int startPos, int endPos)
     {
@@ -171,6 +177,7 @@ namespace Semantic
                     }
                 }
             }
+            // 8. Проверка совместимости типов выражения
             else if (lx == LEX_ID)
             {
                 IT::IDDATATYPE t = it.table[lt.table[i].idxTI].iddatatype;
@@ -197,6 +204,7 @@ namespace Semantic
         return exprType;
     }
 
+    // 9. Проверка main, строк, сбор сигнатур
     void analyze(const LT::LexTable& lt, const IT::IdTable& it)
     {
         int mainCount = 0;
@@ -236,6 +244,7 @@ namespace Semantic
             }
         }
 
+        // 10. Проверка функций, присваиваний и return
         IT::IDDATATYPE currentFuncType = IT::VOID;
         bool inFunc = false;
         bool hasReturn = false;
@@ -283,6 +292,7 @@ namespace Semantic
                 hasReturn = true;
                 i = endPos;
             }
+            // 11. Проверка условий, print и вызовов
             else if (lx == LEX_IF || lx == LEX_WHILE)
             {
                 int p = i + 2;

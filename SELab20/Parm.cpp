@@ -47,6 +47,7 @@ namespace Parm
             else if (wcscmp(argv[i], PARM_CHECK) == 0 || wcscmp(argv[i], PARM_NOASM) == 0) parm.checkOnly = true;
             else if (wcscmp(argv[i], PARM_CONSOLE) == 0) parm.console = true;
             else if (wcscmp(argv[i], PARM_QUIET) == 0)   parm.quiet = true;
+            else if (wcscmp(argv[i], PARM_RULES) == 0)   parm.rules = true;
         }
 
         if (parm.help) return parm;
@@ -60,6 +61,7 @@ namespace Parm
             parm.sem = true;
             parm.pn = true;
             parm.asmOut = true;
+            parm.rules = true;
         }
 
         if (parm.console)
